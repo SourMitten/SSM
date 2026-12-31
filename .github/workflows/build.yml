@@ -1,0 +1,56 @@
+name: Build SSM
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+      - name: Build SSM.exe
+        run: pyinstaller --onefile --console --name SSM-windows ssm_pkg/main.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SSM-windows
+          path: dist/SSM-windows.exe
+      - name: Attach to release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/SSM-windows.exe
+            ssm_pkg/main.py
+
+  build-linux:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        run: |
+          python3 -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+      - name: Build SSM
+        run: python3 -m PyInstaller --onefile --console --name SSM-linux ssm_pkg/main.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SSM-linux
+          path: dist/SSM-linux
+      - name: Attach to release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/SSM-linux
