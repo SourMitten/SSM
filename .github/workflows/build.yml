@@ -74,9 +74,8 @@ jobs:
           path: dist
       - name: Generate SHA256 checksums
         run: |
-          cp ssm_pkg/main.py dist/main.py
           cd dist
-          sha256sum SSM-windows.exe SSM-linux main.py > SHA256SUMS.txt
+          sha256sum SSM-windows.exe SSM-linux > SHA256SUMS.txt
           cat SHA256SUMS.txt
       - name: Verify checksums
         run: |
