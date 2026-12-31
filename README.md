@@ -3,6 +3,8 @@
 
 Tools like btop and htop are powerful, but they are busy, and half the screen is numbers most people have to stop and decode. SSM is the opposite idea: a real-time command-line system monitor for Windows and Linux, built with Python and the `rich` library, that is meant to be user friendly. Not every feature the big monitors have, and not stripped to the bare essentials either. Simple, easy, approachable, and nice to look at. SSM is a TUI-ish take on Task Manager / System Monitor: live CPU, memory, and GPU bars with history sparklines, a top processes list with real application names, a disk partition preview, a built-in network speedtest, and Core Districts, a tiny civilization living in your computer where every physical core is a district and its windows light up with that core's load.
 
+![SSM UniAsteria running fullscreen](docs/ssm-uniasteria.png)
+
 The header shows your hostname and system uptime. The bars are labeled with your CPU name, total RAM, and GPU name, and they react to changes as small as a fraction of a percent.
 
 ---
