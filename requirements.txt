@@ -2,6 +2,4 @@ psutil
 py-cpuinfo
 nvidia-ml-py
 rich
-keyboard
-speedtest-cli
 textual
