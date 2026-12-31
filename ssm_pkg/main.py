@@ -209,13 +209,36 @@ def get_gpu_info():
 # they are fetched once at startup and cached.
 _static_info = None
 
+def _cpu_name():
+    # py-cpuinfo probes the CPU by launching a copy of the current
+    # program. Inside a PyInstaller exe that means SSM launches
+    # itself, which launches itself, forever, pinning the CPU on a
+    # blank screen. So in the packaged build, read the name from
+    # the OS instead: registry on Windows, /proc/cpuinfo on Linux.
+    if getattr(sys, "frozen", False):
+        try:
+            if platform.system() == "Windows":
+                import winreg
+                key = winreg.OpenKey(
+                    winreg.HKEY_LOCAL_MACHINE,
+                    r"HARDWARE\DESCRIPTION\System\CentralProcessor\0")
+                return winreg.QueryValueEx(key, "ProcessorNameString")[0].strip()
+            with open("/proc/cpuinfo") as f:
+                for line in f:
+                    if line.startswith("model name"):
+                        return line.split(":", 1)[1].strip()
+        except Exception:
+            pass
+        return platform.processor() or "Unknown CPU"
+    try:
+        return get_cpu_info().get('brand_raw', 'Unknown CPU')
+    except Exception:
+        return 'Unknown CPU'
+
 def get_static_info():
     global _static_info
     if _static_info is None:
-        try:
-            cpu_name = get_cpu_info().get('brand_raw', 'Unknown CPU')
-        except Exception:
-            cpu_name = 'Unknown CPU'
+        cpu_name = _cpu_name()
         gpu_name, _ = get_gpu_info()
         _static_info = {
             "hostname": socket.gethostname(),
@@ -867,4 +890,6 @@ def main():
             pass
 
 if __name__ == "__main__":
+    import multiprocessing
+    multiprocessing.freeze_support()
     main()
