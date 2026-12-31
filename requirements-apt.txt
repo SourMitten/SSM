@@ -4,3 +4,4 @@ python3-pynvml
 python3-rich
 python3-keyboard
 python3-speedtest-cli
+python3-textual
